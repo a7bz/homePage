@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="阿柒主页 - 一个普通的个人主页" />
+    <meta name="theme-color" content="#2b2d33" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Pacifico&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <!-- HarmonyOS Sans（同 imsyy/home） -->
+    <link rel="stylesheet" href="https://s1.hdslb.com/bfs/static/jinkela/long/font/regular.css" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("theme");
+          if (t !== "light" && t !== "dark") {
+            t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+          }
+          if (t === "light") document.documentElement.classList.add("light");
+          document.documentElement.dataset.theme = t;
+
+          // 界面风格：与 lib/prefs.ts 的 STORAGE_KEY 保持一致，首屏前写入避免闪变
+          var ui = "neon";
+          var known = { neon: 1, classic: 1, minimal: 1, terminal: 1, sunset: 1 };
+          try {
+            var prefs = JSON.parse(localStorage.getItem("prefs") || "{}");
+            if (typeof prefs.uiStyle === "string" && known[prefs.uiStyle]) ui = prefs.uiStyle;
+          } catch (e) {}
+          document.documentElement.dataset.ui = ui;
+        } catch (e) {}
+      })();
+    </script>
+    <title>阿柒主页</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

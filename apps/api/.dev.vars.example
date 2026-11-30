@@ -1,0 +1,15 @@
+# 本地开发配置（复制为 .dev.vars 后修改；已 gitignore）
+ADMIN_PASSWORD=change-me
+JWT_SECRET=change-me-to-a-long-random-string
+
+# ---- 数据库 ----
+# 不填则自动推断：有 D1 绑定 → d1；有 TURSO_DATABASE_URL → libsql；
+# 有 DATABASE_URL → postgres；都没有 → memory（进程内，重启即清空）
+# DB_DRIVER=d1 | libsql | postgres | memory
+
+# Turso / libSQL（本地也可以指向 file:./local.db）
+# TURSO_DATABASE_URL=libsql://your-db.turso.io
+# TURSO_AUTH_TOKEN=
+
+# Postgres（Neon / Supabase / 本地 docker 均可）
+# DATABASE_URL=postgres://user:pass@host:5432/db

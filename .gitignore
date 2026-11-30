@@ -1,0 +1,18 @@
+node_modules
+dist
+.wrangler
+.dev.vars
+.env
+.env.*
+!.env.example
+*.local
+.DS_Store
+*.log
+coverage
+.vscode/*
+!.vscode/extensions.json
+doc/
+
+# 本地 SQLite 临时文件（sql-smoke 测试 / file: 模式）
+*.db
+*.db-journal

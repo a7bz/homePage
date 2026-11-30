@@ -1,0 +1,11 @@
+# SPA 回退 + Netlify API 转发
+#
+# _redirects 按行顺序匹配，先命中先生效，因此 /api/* 必须排在最后的 /* 之前。
+#
+# /api/* 这行只服务 Netlify（转到 netlify.toml 里配置的 Functions）。
+# Cloudflare Pages 不能代理外部域名，部署到 Pages 时不要把它改成 Worker 地址；
+# Pages 前端通过 VITE_API_BASE 直连 Worker，这条规则不会被命中。
+/api/*  /.netlify/functions/api/:splat  200
+
+# --- SPA 回退：/admin 等前端路由直接刷新时返回 index.html ---
+/*  /index.html  200

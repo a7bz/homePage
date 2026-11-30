@@ -1,0 +1,14 @@
+[build]
+  command = "pnpm --filter @homepage/web build"
+  publish = "apps/web/dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Netlify Function 入口（Hono 应用），暴露为 /.netlify/functions/api
+[functions]
+  directory = "apps/api/functions"
+  node_bundler = "esbuild"
+
+# 函数把 /api/* 重写到 /.netlify/functions/api/:splat 的规则
+# 写在 apps/web/public/_redirects（构建后复制进 dist），Netlify 会自动读取。

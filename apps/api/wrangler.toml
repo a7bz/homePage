@@ -1,0 +1,23 @@
+name = "homepage-api"
+main = "src/index.ts"
+compatibility_date = "2024-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "homepage-db"
+# 由 `wrangler d1 create homepage-db` 生成；binding 必须保持 "DB"，代码读的是 env.DB。
+database_id = "REPLACE_WITH_YOUR_D1_ID"
+migrations_dir = "drizzle"
+
+[vars]
+# 本地开发默认值。部署到 Pages 后改成实际域名，多个用英文逗号分隔，例如：
+# CORS_ORIGIN = "https://<项目名>.pages.dev,https://example.com"
+# 不要写 "*"：代码会按逗号拆成数组，Hono 的数组模式是精确匹配，* 不会匹配任何来源。
+CORS_ORIGIN = "http://localhost:5173"
+
+# 部署：pnpm run deploy
+# 注意不能直接写 pnpm deploy —— 那是 pnpm 的内置命令，不会执行本包的 deploy 脚本。
+# 生产环境用以下命令设置密钥（不要写进文件）：
+# pnpm exec wrangler secret put ADMIN_PASSWORD
+# pnpm exec wrangler secret put JWT_SECRET
