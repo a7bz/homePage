@@ -9,7 +9,7 @@ type TiltOptions = {
 
 /**
  * 3D 倾斜 + 鼠标高光跟随。
- * 直接写入 CSS 变量（--rx / --ry / --lift / --gx / --gy），避免逐帧触发 Vue 更新。
+ * 直接写入 CSS 变量（--rx / --ry / --lift / --lift-scale / --gx / --gy），避免逐帧触发 Vue 更新。
  */
 export function useTilt(target: Ref<HTMLElement | null>, opts: TiltOptions = {}) {
   const max = opts.max ?? 7;
@@ -45,6 +45,8 @@ export function useTilt(target: Ref<HTMLElement | null>, opts: TiltOptions = {})
     const el = target.value;
     if (!el) return;
     el.style.setProperty("--lift", `${lift}px`);
+    /* 与 .h-tilt 的 perspective(1100px) 对齐，用放大代替 translateZ 的透视抬升 */
+    el.style.setProperty("--lift-scale", (1 + lift / 1100).toFixed(4));
   };
 
   const onLeave = () => {
@@ -54,6 +56,7 @@ export function useTilt(target: Ref<HTMLElement | null>, opts: TiltOptions = {})
     el.style.setProperty("--rx", "0deg");
     el.style.setProperty("--ry", "0deg");
     el.style.setProperty("--lift", "0px");
+    el.style.setProperty("--lift-scale", "1");
   };
 
   onMounted(() => {

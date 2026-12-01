@@ -1901,16 +1901,19 @@ html {
     white-space: nowrap;
   }
 
-  /* ---------- 3D 倾斜容器 ---------- */
+  /* ---------- 3D 倾斜容器 ----------
+   * 注意：这里不能加 transform-style: preserve-3d。
+   * Chromium 在「preserve-3d + 子元素 translateZ」时，合成层的命中测试会和
+   * 实际渲染位置错开，导致卡片里的社交链接 / 设置齿轮「看得见、点不到」
+   * （指针实际被判到 .socials 容器的缝隙上，点击事件打在容器而不是按钮上）。
+   * 压平后视觉几乎一致，悬停抬升改用 2D 位移 + 轻微放大模拟。 */
   .h-tilt {
     transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-    transform-style: preserve-3d;
     transition: transform 0.12s linear;
   }
 
   .h-tilt-inner {
-    transform: translateZ(var(--lift, 0px));
-    transform-style: preserve-3d;
+    transform: translate3d(0, calc(var(--lift, 0px) * -0.22), 0) scale(var(--lift-scale, 1));
     transition: transform 0.35s cubic-bezier(0.22, 0.68, 0.32, 1);
   }
 
