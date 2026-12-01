@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import SettingsPanel from "./SettingsPanel.vue";
 
@@ -7,8 +7,6 @@ const { t, tm } = useI18n();
 
 defineProps<{ show: boolean }>();
 const emit = defineEmits<{ close: [] }>();
-
-const closeShow = ref(false);
 
 /** 更新日志分中英两份，文案在 locales 里维护。 */
 const changelogAdded = computed(() => tm("more.added") as unknown as string[]);
@@ -18,18 +16,12 @@ const changelogFixed = computed(() => tm("more.fixed") as unknown as string[]);
 <template>
   <Transition name="fade">
     <section v-if="show" class="more" @click="emit('close')">
-      <div class="set" @click.stop @mouseenter="closeShow = true" @mouseleave="closeShow = false">
-        <Transition name="fade">
-          <svg
-            v-show="closeShow"
-            class="close"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            @click="emit('close')"
-          >
+      <div class="set" @click.stop>
+        <button type="button" class="close" :aria-label="t('settings.close')" @click="emit('close')">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm3.5 12.1-1.4 1.4L12 13.4l-2.1 2.1-1.4-1.4 2.1-2.1-2.1-2.1 1.4-1.4 2.1 2.1 2.1-2.1 1.4 1.4-2.1 2.1 2.1 2.1Z" />
           </svg>
-        </Transition>
+        </button>
 
         <div class="cols">
           <!-- 左：站名 + 版本 + 更新日志 -->
@@ -106,20 +98,43 @@ const changelogFixed = computed(() => tm("more.fixed") as unknown as string[]);
     position: absolute;
     top: 14px;
     right: 14px;
-    width: 28px;
-    height: 28px;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 8px;
+    border: 0;
+    background: none;
     color: #ffffff60;
     cursor: pointer;
-    transition: transform 0.3s;
+    opacity: 0;
+    transition: opacity 0.3s, transform 0.3s, color 0.3s;
     z-index: 2;
 
+    svg {
+      width: 100%;
+      height: 100%;
+    }
+
     &:hover {
-      transform: scale(1.2);
+      transform: scale(1.15);
       color: #ffffff90;
     }
 
     &:active {
       transform: scale(1);
+    }
+  }
+
+  /* 桌面端悬停/聚焦才显示关闭按钮；触屏设备始终显示 */
+  &:hover .close,
+  &:focus-within .close {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    .close {
+      opacity: 1;
     }
   }
 
@@ -236,17 +251,41 @@ const changelogFixed = computed(() => tm("more.fixed") as unknown as string[]);
   }
 
   @media (max-width: 860px) {
-    width: 92%;
-    height: 86%;
-    padding: 24px;
+    /* 手机端改成底部面板：单列、贴底、可用拇指关闭 */
+    top: auto;
+    bottom: 0;
+    left: 0;
+    transform: none;
+    width: 100%;
+    height: auto;
+    max-height: 92svh;
+    padding: 20px 18px calc(20px + env(safe-area-inset-bottom, 0px));
+    border-radius: 16px 16px 0 0;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+
+    .close {
+      top: 10px;
+      right: 10px;
+      width: 40px;
+      height: 40px;
+      padding: 10px;
+      opacity: 1;
+    }
 
     .cols {
       flex-direction: column;
       gap: 24px;
     }
 
+    /* 手机端把「界面风格」放到最前面，更新日志移到后面 */
+    .right {
+      order: 1;
+    }
+
     .left {
+      order: 2;
       width: 100%;
       height: auto;
 

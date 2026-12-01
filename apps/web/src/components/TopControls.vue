@@ -11,7 +11,7 @@ const { t } = useI18n();
 </script>
 
 <template>
-  <div class="fixed right-3 top-3 z-40 flex items-center gap-2 sm:right-5 sm:top-5">
+  <div class="top-controls fixed right-3 top-3 z-40 flex items-center gap-2 sm:right-5 sm:top-5">
     <LanguageToggle :solid="props.solid" />
     <button
       v-if="props.withSettings"
@@ -76,6 +76,18 @@ const { t } = useI18n();
       border-color: var(--c-border-strong);
       background-color: var(--c-surface-2);
     }
+  }
+}
+
+@media (max-width: 639px) {
+  .top-controls {
+    top: max(0.75rem, env(safe-area-inset-top, 0px));
+    right: max(0.75rem, env(safe-area-inset-right, 0px));
+  }
+
+  .theme-btn {
+    height: 40px;
+    width: 40px;
   }
 }
 </style>

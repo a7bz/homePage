@@ -82,6 +82,8 @@ function go(id: string) {
             type="button"
             class="lang-opt"
             :class="{ active: locale === opt.value }"
+            :aria-label="opt.label"
+            :aria-pressed="locale === opt.value"
             @click="pick(opt.value)"
           >
             {{ opt.value.toUpperCase() }}
@@ -322,14 +324,49 @@ function go(id: string) {
   }
 }
 
+@media (max-width: 640px) {
+  .nav-inner {
+    gap: 0.5rem;
+    padding: calc(0.55rem + env(safe-area-inset-top, 0px)) 0.8rem 0.55rem;
+  }
+
+  .brand {
+    gap: 0.5rem;
+  }
+
+  .icon-btn {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.7rem;
+  }
+
+  .lang {
+    gap: 1px;
+    padding: 2px;
+  }
+
+  .lang-opt {
+    min-width: 1.9rem;
+    padding: 0.42rem 0.35rem;
+    font-size: 0.66rem;
+  }
+}
+
 @media (max-width: 480px) {
   .nav-inner {
-    padding: 0.6rem 0.85rem;
+    padding: calc(0.6rem + env(safe-area-inset-top, 0px)) 0.85rem 0.6rem;
   }
 
   .brand-name {
     max-width: 6rem;
     font-size: 0.8rem;
+  }
+}
+
+/* 极窄屏（如 320px）：只保留品牌图标，保证右侧操作区完整可点 */
+@media (max-width: 380px) {
+  .brand-text {
+    display: none;
   }
 }
 

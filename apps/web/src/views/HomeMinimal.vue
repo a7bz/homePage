@@ -966,12 +966,14 @@ a.sec-count:hover {
 
 .w-title {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.6rem;
   font-family: var(--h-font-display);
   font-size: clamp(1.05rem, 1.7vw, 1.3rem);
   font-weight: 700;
   letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
 }
 
 .w-title em {
@@ -1338,27 +1340,40 @@ a.sec-count:hover {
 }
 
 @media (max-width: 900px) {
+  /* 单列时改为普通流，sticky 索引栏才能跨越整个页面生效 */
   .mn-shell {
-    grid-template-columns: minmax(0, 1fr);
+    display: block;
   }
 
+  /* 手机端把索引栏吸顶，品牌/导航/设置入口随时可点 */
   .mn-rail {
-    position: static;
+    position: sticky;
+    top: 0;
+    z-index: 30;
     height: auto;
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
-    gap: 1rem 1.6rem;
-    padding: 1rem 1.2rem;
+    gap: 0.75rem 1.2rem;
+    padding: 0.7rem 1rem;
+    padding-top: max(0.7rem, env(safe-area-inset-top, 0px));
     border-right: 0;
     border-bottom: 1px solid var(--h-border);
+    background-color: color-mix(in oklab, var(--h-surface) 88%, transparent);
+  }
+
+  .brand-mark {
+    width: 2.35rem;
+    height: 2.35rem;
   }
 
   .rail-nav {
+    order: 3;
     flex-direction: row;
     align-items: center;
-    gap: 0.5rem;
-    margin-left: auto;
+    flex-basis: 100%;
+    gap: 0.4rem;
+    margin-left: 0;
   }
 
   .rail-label {
@@ -1367,7 +1382,17 @@ a.sec-count:hover {
 
   .rail-link {
     display: flex;
-    padding: 0.3rem 0.1rem;
+    align-items: center;
+    min-height: 2.4rem;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--h-border);
+    border-radius: 999px;
+    background-color: var(--h-fill-1);
+  }
+
+  .rail-link:hover {
+    padding-left: 0.75rem;
+    background-color: var(--h-fill-2);
   }
 
   .rail-num,
@@ -1376,14 +1401,16 @@ a.sec-count:hover {
   }
 
   .rail-foot {
+    order: 2;
     margin-top: 0;
+    margin-left: auto;
     flex-direction: row;
     align-items: center;
     gap: 0.9rem;
   }
 
   .mn-main {
-    padding: 2.2rem 1.2rem 2.5rem;
+    padding: 2.2rem 1.2rem calc(2.5rem + env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -1438,15 +1465,33 @@ a.sec-count:hover {
   }
 
   .mn-rail {
-    gap: 0.8rem;
+    gap: 0.6rem 0.7rem;
+    padding-right: 0.8rem;
+    padding-left: 0.8rem;
+  }
+
+  .brand-text {
+    max-width: 7.5rem;
   }
 
   .rail-nav {
-    margin-left: 0;
+    gap: 0.35rem;
+  }
+
+  .rail-link {
+    padding: 0.4rem 0.65rem;
+    font-size: 0.8rem;
   }
 
   .rail-foot {
     margin-left: auto;
+  }
+}
+
+/* 极窄屏（320px 左右）：隐藏站名，优先保证导航与设置按钮可点 */
+@media (max-width: 380px) {
+  .brand-text {
+    display: none;
   }
 }
 

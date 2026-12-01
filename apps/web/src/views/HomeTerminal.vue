@@ -372,6 +372,16 @@ onMounted(() => {
           <span class="dots" aria-hidden="true"><i /><i /><i /></span>
           <span class="term-title h-mono">visitor@homepage — zsh</span>
           <span class="term-clock h-mono">{{ time }}</span>
+          <!-- 手机端信息面板在终端下方，这里提供常驻入口，避免必须滑到底才能换风格 -->
+          <button
+            type="button"
+            class="term-settings h-mono"
+            :aria-label="t('settings.title')"
+            :title="t('settings.title')"
+            @click="settingsOpen = true"
+          >
+            <AppIcon name="settings" class="term-settings-ic" />
+          </button>
         </header>
 
         <div ref="logEl" class="term-body" @click="inputEl?.focus()">
@@ -570,6 +580,32 @@ onMounted(() => {
 .term-clock {
   font-size: 0.72rem;
   color: rgb(var(--h-cyan));
+}
+
+/* 桌面端设置入口在右侧面板里，标题栏按钮只在窄屏出现 */
+.term-settings {
+  display: none;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  flex-shrink: 0;
+  padding: 0;
+  border: 1px solid var(--h-border);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--h-text-2);
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.term-settings:hover {
+  color: rgb(var(--h-cyan));
+  border-color: rgb(var(--h-cyan) / 0.5);
+}
+
+.term-settings-ic {
+  width: 0.95rem;
+  height: 0.95rem;
 }
 
 .term-body {
@@ -877,19 +913,78 @@ onMounted(() => {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
   }
+
+  .term-settings {
+    display: grid;
+    width: 2.4rem;
+    height: 2.4rem;
+  }
 }
 
 @media (max-width: 640px) {
   .term-shell {
-    padding: 0.6rem;
+    padding: max(0.6rem, env(safe-area-inset-top, 0px)) 0.6rem
+      calc(0.6rem + env(safe-area-inset-bottom, 0px));
   }
 
+  /* 终端占满首屏，信息面板在其下方；不再强制 100svh 以免面板永远够不到 */
   .term-window {
-    min-height: calc(100svh - 1.2rem);
+    min-height: min(34rem, calc(100svh - 1.2rem));
+  }
+
+  .term-bar {
+    gap: 0.5rem;
+    padding: 0.5rem 0.7rem;
+  }
+
+  .term-title {
+    font-size: 0.66rem;
   }
 
   .term-body {
-    font-size: 0.76rem;
+    font-size: 0.78rem;
+    padding: 0.85rem 0.8rem;
+  }
+
+  /* 16px 可避免 iOS Safari 聚焦输入框时自动放大页面 */
+  .cmd-input,
+  .cmd-row .prompt {
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .term-foot {
+    padding: 0.55rem 0.7rem;
+  }
+
+  /* 快捷命令在小屏上排成可横向滚动的单行，避免占掉半屏高度 */
+  .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 0.15rem;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chip {
+    flex-shrink: 0;
+    min-height: 2.1rem;
+    padding: 0.35rem 0.7rem;
+    font-size: 0.72rem;
+  }
+
+  .side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .links .link {
+    min-height: 2.6rem;
+    padding: 0.55rem 0.4rem;
+    font-size: 0.84rem;
   }
 }
 </style>

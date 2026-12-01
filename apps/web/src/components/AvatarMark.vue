@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { DEFAULT_AVATAR } from "../lib/settings";
 import { resolveMediaUrl } from "../lib/media";
 
@@ -13,8 +13,23 @@ const hue = computed(() => {
   return h;
 });
 
-/* 头像像素尺寸（默认 120，同参考项目） */
-const px = computed(() => `${props.size ?? 120}px`);
+/** 视口宽度：头像按屏幕收缩，避免在手机上一屏只放得下头像 */
+const viewport = ref(typeof window === "undefined" ? 1280 : window.innerWidth);
+
+function onResize() {
+  viewport.value = window.innerWidth;
+}
+
+onMounted(() => window.addEventListener("resize", onResize, { passive: true }));
+onUnmounted(() => window.removeEventListener("resize", onResize));
+
+/* 头像像素尺寸（默认 120，同参考项目；窄屏按比例缩小） */
+const px = computed(() => {
+  let size = props.size ?? 120;
+  if (viewport.value <= 400) size = Math.round(size * 0.68);
+  else if (viewport.value <= 768) size = Math.round(size * 0.84);
+  return `${size}px`;
+});
 
 /* 头像地址：留空时用内置的 logo.png */
 const source = computed(() => resolveMediaUrl(props.src) || DEFAULT_AVATAR);

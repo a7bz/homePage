@@ -56,28 +56,20 @@ function onAvatarClick() {
   animation: fade 0.5s;
 }
 
-/* Logo 区域（同参考项目 max-width 460px，头像 120px，窄屏 100px） */
+/* Logo 区域（同参考项目 max-width 460px，头像尺寸由 AvatarMark 按视口自适应） */
 .logo-row {
   display: flex;
   align-items: center;
   gap: 1.4rem;
   max-width: 460px;
-  --avatar-size: 120px;
 
   @media (max-width: 720px) {
     max-width: 100%;
-  }
-
-  /* 头像在 768px 以下缩小到 100px（同参考项目） */
-  @media (max-width: 768px) {
-    --avatar-size: 100px;
   }
 }
 
 .avatar {
   flex-shrink: 0;
-  width: var(--avatar-size);
-  height: var(--avatar-size);
 
   :deep(img),
   :deep(svg) {
@@ -167,6 +159,36 @@ function onAvatarClick() {
         color: rgba(255, 255, 255, 0.68);
       }
     }
+  }
+}
+
+/* 320px 级窄屏：头像与标题再缩一档，保证站名和简介仍可读 */
+@media (max-width: 400px) {
+  .logo-row {
+    gap: 1rem;
+  }
+
+  .name .bg {
+    font-size: clamp(2.1rem, 9vw, 2.6rem);
+  }
+
+  .name .sm {
+    margin-left: 0.6rem;
+    font-size: 1rem;
+  }
+
+  .description {
+    margin-top: 2.2rem;
+    padding: 0.85rem;
+  }
+
+  .description .content {
+    gap: 0.55rem;
+  }
+
+  .description .content .text {
+    margin: 0 0.35rem;
+    line-height: 1.8rem;
   }
 }
 </style>

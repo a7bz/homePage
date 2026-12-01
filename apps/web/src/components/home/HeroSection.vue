@@ -404,4 +404,20 @@ function tipFor(link: SocialLink): string {
     height: 2.25rem;
   }
 }
+
+/* 窄屏下打字短语允许换行，避免被省略号截断 */
+@media (max-width: 560px) {
+  .typing {
+    flex-wrap: wrap;
+    align-items: baseline;
+  }
+
+  .typing .typed {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+    line-height: 1.55;
+  }
+}
 </style>

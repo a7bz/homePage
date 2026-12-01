@@ -13,6 +13,9 @@ const emit = defineEmits<{ openSettings: []; openPlayer: [] }>();
 const boxOpen = defineModel<boolean>("box", { default: false });
 
 const closeShow = ref(false);
+
+/** 触屏设备没有 hover，角标需常驻显示，否则盒子无法关闭 / 进设置 */
+const isTouch = typeof window !== "undefined" && window.matchMedia("(hover: none)").matches;
 </script>
 
 <template>
@@ -33,7 +36,7 @@ const closeShow = ref(false);
     <template v-else>
       <div class="box cards" @mouseenter="closeShow = true" @mouseleave="closeShow = false">
         <Transition name="fade">
-          <div v-show="closeShow" class="corners">
+          <div v-show="closeShow || isTouch" class="corners">
             <svg
               class="corner corner-setting"
               viewBox="0 0 24 24"
@@ -140,6 +143,23 @@ const closeShow = ref(false);
       right: 14px;
     }
 
+    /* 触屏：放大角标点击区域并常驻显示 */
+    @media (hover: none) {
+      .corner {
+        width: 36px;
+        height: 36px;
+        padding: 4px;
+      }
+
+      .corner-setting {
+        right: 60px;
+      }
+
+      .corner-close {
+        right: 12px;
+      }
+    }
+
     .content {
       display: flex;
       flex-direction: column;
@@ -183,6 +203,10 @@ const closeShow = ref(false);
 
       .box {
         max-height: 320px;
+
+        .content {
+          padding: 34px 8px 14px;
+        }
       }
     }
   }

@@ -175,4 +175,28 @@ const techTags = computed(() => {
     padding: 1.25rem 1.2rem;
   }
 }
+
+/* 手机端：统计卡片缩小内边距，避免标签在窄格里挤成竖排 */
+@media (max-width: 560px) {
+  .card {
+    padding: 1.15rem 1.05rem;
+  }
+
+  .stats {
+    gap: 0.55rem;
+  }
+
+  .stat {
+    padding: 0.8rem 0.75rem 0.9rem;
+  }
+
+  .stat .num {
+    font-size: 1.4rem;
+  }
+
+  .stat .lbl {
+    font-size: 0.66rem;
+    line-height: 1.35;
+  }
+}
 </style>

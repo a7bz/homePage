@@ -185,4 +185,39 @@ function pick(value: Locale) {
 .variant-pill .ibtn:hover {
   background-color: var(--h-fill-2);
 }
+
+/* ---------- 手机端：加大点击热区 ---------- */
+@media (max-width: 640px) {
+  .controls {
+    gap: 0.25rem;
+  }
+
+  .lang {
+    min-width: 2.1rem;
+    padding: 0.5rem 0.4rem;
+    font-size: 0.7rem;
+  }
+
+  .ibtn,
+  .variant-text .ibtn,
+  .variant-mono .ibtn {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.7rem;
+  }
+
+  .ibtn svg,
+  .ic {
+    width: 1.05rem;
+    height: 1.05rem;
+  }
+
+  .variant-text .lang {
+    padding: 0.5rem 0.4rem;
+  }
+
+  .variant-pill {
+    padding: 0.25rem;
+  }
+}
 </style>

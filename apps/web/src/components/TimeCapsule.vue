@@ -156,4 +156,17 @@ const showStart = computed(() => Boolean(startDateText.value) && prefs.siteStart
     }
   }
 }
+
+/* 手机端：盒子里的「已过 / 剩余」允许折行，避免横向溢出 */
+@media (max-width: 560px) {
+  .all-capsule .capsule-item .item-title {
+    flex-wrap: wrap;
+    gap: 0.15rem 0.5rem;
+    font-size: 0.85rem;
+  }
+
+  .all-capsule .capsule-item .item-title .remaining {
+    font-size: 0.76rem;
+  }
+}
 </style>

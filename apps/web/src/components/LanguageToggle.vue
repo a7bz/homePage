@@ -76,4 +76,17 @@ function pick(value: Locale) {
     }
   }
 }
+
+@media (max-width: 640px) {
+  .lang-toggle {
+    gap: 2px;
+    padding: 2px;
+
+    .opt {
+      min-height: 36px;
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+  }
+}
 </style>

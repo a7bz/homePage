@@ -126,5 +126,21 @@ function onLeave() {
       display: none !important;
     }
   }
+
+  /* 窄屏且社交图标较多时允许换行，避免溢出容器 */
+  @media (max-width: 420px) {
+    height: auto;
+
+    .link {
+      flex-wrap: wrap;
+      gap: 0.35rem 0;
+      width: 100%;
+      padding: 0 0.25rem;
+    }
+
+    .link a .icon {
+      margin: 0 8px;
+    }
+  }
 }
 </style>

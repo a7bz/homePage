@@ -502,6 +502,7 @@ function host(url: string) {
   line-height: 1.1;
   letter-spacing: 0.06em;
   text-align: left;
+  overflow-wrap: anywhere;
   cursor: pointer;
   transition: color 0.2s ease;
 }
@@ -552,7 +553,7 @@ function host(url: string) {
 .sg-main {
   width: min(86rem, 100%);
   margin: 0 auto;
-  padding: 0 clamp(1.2rem, 4vw, 3.6rem) 2rem;
+  padding: 0 clamp(1.2rem, 4vw, 3.6rem) calc(2rem + env(safe-area-inset-bottom, 0px));
 }
 
 /* 封面 */
@@ -1572,7 +1573,16 @@ a.sec-note:hover {
   }
 
   .mast-side {
-    justify-content: flex-start;
+    justify-content: space-between;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .mast-loc {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .mast-author {

@@ -295,4 +295,32 @@ const startDateText = computed(() => {
   animation: h-pulse 2.4s ease-out infinite;
   flex-shrink: 0;
 }
+
+/* 手机端：卡片收紧内边距，进度条固定单列，避免窄屏被挤成两行数字 */
+@media (max-width: 560px) {
+  .card {
+    padding: 1.05rem 1.05rem 1.15rem;
+  }
+
+  .bars {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .head {
+    margin-bottom: 0.9rem;
+  }
+
+  .row-foot {
+    font-size: 0.66rem;
+  }
+
+  .site-start {
+    margin-top: 0.95rem;
+    padding-top: 0.75rem;
+    font-size: 0.74rem;
+    line-height: 1.5;
+    align-items: flex-start;
+  }
+}
 </style>

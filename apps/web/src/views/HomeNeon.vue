@@ -121,7 +121,7 @@ const showGithub = computed(() => Boolean(settings.githubUsername.trim()));
 
 @media (max-width: 960px) {
   .stage {
-    padding: 5.25rem 1rem 3rem;
+    padding: 5.25rem 1rem calc(3rem + env(safe-area-inset-bottom, 0px));
   }
 
   .stage-inner {
@@ -130,6 +130,17 @@ const showGithub = computed(() => Boolean(settings.githubUsername.trim()));
 
   .split {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .stage {
+    padding-right: 0.85rem;
+    padding-left: 0.85rem;
+  }
+
+  .stage-inner {
+    gap: 1.9rem;
   }
 }
 </style>

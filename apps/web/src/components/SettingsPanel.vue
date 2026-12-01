@@ -291,6 +291,7 @@ const loopModes: { value: LoopMode; key: string }[] = [
   /* ---------- 界面风格 ---------- */
   .style-grid {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
 
@@ -299,6 +300,7 @@ const loopModes: { value: LoopMode; key: string }[] = [
     align-items: center;
     gap: 10px;
     width: 100%;
+    min-width: 0;
     padding: 8px 10px;
     border: 1px solid #ffffff20;
     border-radius: 8px;

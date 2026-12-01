@@ -109,6 +109,7 @@ function openPlayer() {
         <svg v-else class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
           <path d="M4 7h16M4 12h16M4 17h16" />
         </svg>
+        <span class="label">{{ mobileOpenState ? t("nav.home") : t("nav.projects") }}</span>
       </button>
 
       <SiteFooter class="classic-footer-dock" />
@@ -184,7 +185,7 @@ function openPlayer() {
   }
 
   .classic-container {
-    padding: 5.5rem 1.25rem 5rem;
+    padding: 7.5rem 1.25rem calc(6.5rem + env(safe-area-inset-bottom, 0px));
   }
 
   .classic-all {
@@ -206,17 +207,28 @@ function openPlayer() {
   .classic-mobile-logo {
     display: block;
     position: fixed;
-    top: 6%;
+    top: calc(max(3.4rem, 8svh) + env(safe-area-inset-top, 0px));
     left: 0;
     width: 100%;
+    padding: 0 4.5rem;
     text-align: center;
     font-family: "Pacifico-Regular", "Pacifico", cursive;
-    font-size: 2.25rem;
+    font-size: 2.15rem;
+    line-height: 1.2;
     color: #fff;
     text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     cursor: pointer;
     animation: fade 0.5s;
     z-index: 10;
+
+    .bg {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
   }
 
   .classic-mobile-logo:active {
@@ -225,32 +237,53 @@ function openPlayer() {
 
   .classic-mobile-menu {
     position: fixed;
-    display: flex;
+    display: inline-flex;
     justify-content: center;
     align-items: center;
-    bottom: 12%;
-    left: calc(50% - 28px);
-    width: 56px;
-    height: 34px;
-    background: rgb(0 0 0 / 20%);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 0;
-    border-radius: 6px;
+    gap: 0.35rem;
+    bottom: calc(3.2rem + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 84px;
+    height: 44px;
+    padding: 0 0.9rem;
+    background: rgb(0 0 0 / 32%);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgb(255 255 255 / 16%);
+    border-radius: 999px;
     color: #efefef;
     cursor: pointer;
-    transition: transform 0.3s;
+    transition: transform 0.25s, background-color 0.25s;
     animation: fade 0.5s;
-    z-index: 10;
+    z-index: 11;
   }
 
   .classic-mobile-menu .i {
-    width: 24px;
-    height: 24px;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+
+  .classic-mobile-menu .label {
+    font-size: 0.78rem;
+    line-height: 1;
+    white-space: nowrap;
   }
 
   .classic-mobile-menu:active {
-    transform: scale(0.95);
+    transform: translateX(-50%) scale(0.95);
+  }
+}
+
+@media (max-width: 400px) {
+  .classic-mobile-logo {
+    padding: 0 3.9rem;
+    font-size: 1.9rem;
+  }
+
+  .classic-container {
+    padding: 7rem 1rem calc(6.5rem + env(safe-area-inset-bottom, 0px));
   }
 }
 

@@ -330,4 +330,37 @@ const splitDate = computed(() => {
     font-size: 1.5rem;
   }
 }
+
+/* 手机端：三块信息改为整行堆叠，风力不再挤压天气文字 */
+@media (max-width: 560px) {
+  .strip {
+    padding: 0.9rem 1rem 1rem;
+    gap: 0.85rem;
+  }
+
+  .cell {
+    flex: 1 1 100%;
+    gap: 0.32rem;
+  }
+
+  .clock {
+    font-size: 1.4rem;
+  }
+
+  .weather-main {
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .w-wind {
+    margin-left: 0;
+    flex-basis: 100%;
+    padding-left: 2.25rem;
+    font-size: 0.66rem;
+  }
+
+  .age-main strong {
+    font-size: 1.45rem;
+  }
+}
 </style>

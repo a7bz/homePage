@@ -170,4 +170,45 @@ async function onRefresh() {
   opacity: 0;
   transform: translateY(-6px);
 }
+
+/* 手机端：收紧留白，出处允许换行，操作按钮放大到易点按尺寸 */
+@media (max-width: 560px) {
+  .card {
+    padding: 1.15rem 1.1rem 1rem;
+  }
+
+  .quote-mark {
+    top: 0.85rem;
+    right: 0.9rem;
+  }
+
+  .quote-mark svg {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .text {
+    font-size: 1rem;
+    line-height: 1.75;
+  }
+
+  .foot {
+    gap: 0.6rem;
+    margin-top: 0.9rem;
+    padding-top: 0.7rem;
+  }
+
+  .from {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+    line-height: 1.45;
+  }
+
+  .act {
+    width: 2.4rem;
+    height: 2.4rem;
+  }
+}
 </style>

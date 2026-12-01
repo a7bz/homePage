@@ -409,4 +409,26 @@ watch(() => props.username, load);
     transform: none;
   }
 }
+
+/* 手机端：统计从四列改两列，避免标签被压成竖排 */
+@media (max-width: 560px) {
+  .card {
+    padding: 1.05rem 1.05rem 1.15rem;
+  }
+
+  .head {
+    gap: 0.5rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-top: 0.9rem;
+  }
+
+  .stat {
+    padding: 0.6rem 0.4rem;
+  }
+}
 </style>

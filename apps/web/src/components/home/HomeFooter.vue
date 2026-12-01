@@ -129,6 +129,21 @@ const year = new Date().getFullYear();
 
   .bottom {
     font-size: 0.7rem;
+    gap: 0.4rem 0.55rem;
+  }
+}
+
+/* 手机端：备案号/页脚文案可能很长，允许换行而不是撑出横向滚动 */
+@media (max-width: 560px) {
+  .item {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  .top {
+    gap: 0.45rem;
   }
 }
 </style>

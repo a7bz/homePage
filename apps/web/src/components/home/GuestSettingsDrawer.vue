@@ -1,14 +1,17 @@
 <script setup lang="ts">
 /**
  * 访客设置抽屉：界面风格 / 壁纸 / 播放器 / 个性化
+ *
+ * 桌面端为右侧抽屉；手机端改为底部弹层（更容易用拇指点击、单列铺满）。
  */
+import { onMounted, onUnmounted, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { prefs, type CoverType, type LoopMode } from "../../lib/prefs";
 import { uiStyles } from "../../lib/uiStyle";
 
 const { t } = useI18n();
 
-defineProps<{ show: boolean }>();
+const props = defineProps<{ show: boolean }>();
 const emit = defineEmits<{ close: [] }>();
 
 const coverTypes: { value: CoverType; key: string }[] = [
@@ -23,12 +26,39 @@ const loopModes: { value: LoopMode; key: string }[] = [
   { value: "one", key: "settings.loopOne" },
   { value: "none", key: "settings.loopNone" },
 ];
+
+/* 打开时锁住背景滚动，避免手机上滑到抽屉后面 */
+watch(
+  () => props.show,
+  (open) => {
+    if (typeof document === "undefined") return;
+    document.documentElement.style.overflow = open ? "hidden" : "";
+  },
+);
+
+function onKeydown(event: KeyboardEvent) {
+  if (event.key === "Escape" && props.show) emit("close");
+}
+
+onMounted(() => window.addEventListener("keydown", onKeydown));
+onUnmounted(() => {
+  window.removeEventListener("keydown", onKeydown);
+  document.documentElement.style.overflow = "";
+});
 </script>
 
 <template>
   <Transition name="drawer">
     <div v-if="show" class="drawer-backdrop" @click="emit('close')">
-      <aside class="drawer" :class="{ solid: true }" @click.stop>
+      <aside
+        class="drawer"
+        :class="{ solid: true }"
+        role="dialog"
+        aria-modal="true"
+        :aria-label="t('settings.title')"
+        @click.stop
+      >
+        <span class="grab" aria-hidden="true" />
         <header class="head">
           <span class="title">{{ t("settings.title") }}</span>
           <button type="button" class="close" :aria-label="t('settings.close')" @click="emit('close')">
@@ -236,6 +266,8 @@ const loopModes: { value: LoopMode; key: string }[] = [
 
 .body {
   flex: 1;
+  /* 没有 min-height:0 时 flex 子项不会收缩，手机底部弹层会溢出屏幕 */
+  min-height: 0;
   overflow-y: auto;
   padding: 1.25rem;
 }
@@ -256,6 +288,7 @@ const loopModes: { value: LoopMode; key: string }[] = [
 /* ---------- 界面风格 ---------- */
 .style-grid {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.45rem;
 }
 
@@ -265,6 +298,7 @@ const loopModes: { value: LoopMode; key: string }[] = [
   align-items: center;
   gap: 0.7rem;
   width: 100%;
+  min-width: 0;
   padding: 0.55rem 0.7rem;
   border-radius: 0.85rem;
   border: 1px solid var(--h-border);
@@ -493,5 +527,148 @@ const loopModes: { value: LoopMode; key: string }[] = [
 .drawer-enter-from .drawer,
 .drawer-leave-to .drawer {
   transform: translateX(3rem);
+}
+
+/* ---------- 手机端：底部弹层 ---------- */
+.grab {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .drawer-backdrop {
+    align-items: flex-end;
+  }
+
+  .drawer {
+    width: 100%;
+    height: auto;
+    max-height: 90svh;
+    border-left: 0;
+    border-top: 1px solid var(--h-border);
+    border-radius: 1.15rem 1.15rem 0 0;
+    background-color: color-mix(in oklab, var(--h-surface) 94%, transparent);
+    box-shadow: 0 -28px 80px -36px rgba(0, 0, 0, 0.95);
+  }
+
+  .grab {
+    display: block;
+    flex-shrink: 0;
+    width: 2.6rem;
+    height: 4px;
+    margin: 0.55rem auto 0;
+    border-radius: 999px;
+    background-color: var(--h-border-strong);
+  }
+
+  .head {
+    padding: 0.7rem 1.1rem 0.65rem;
+    border-bottom: 0;
+  }
+
+  .title {
+    font-size: 1rem;
+  }
+
+  .close {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .close svg {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  .body {
+    padding: 0.35rem 1.1rem calc(1.35rem + env(safe-area-inset-bottom, 0px));
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+
+  .group + .group {
+    margin-top: 1.25rem;
+  }
+
+  .group-title {
+    font-size: 0.72rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .style-grid {
+    gap: 0.55rem;
+  }
+
+  .style-card {
+    min-height: 3.4rem;
+    padding: 0.6rem 0.75rem;
+  }
+
+  .style-swatch {
+    width: 2.3rem;
+    height: 2.3rem;
+  }
+
+  .style-name {
+    font-size: 0.86rem;
+  }
+
+  .style-desc {
+    font-size: 0.72rem;
+  }
+
+  .style-tip {
+    font-size: 0.72rem;
+  }
+
+  .picks {
+    gap: 0.5rem;
+  }
+
+  .pick {
+    min-height: 2.5rem;
+    padding: 0.5rem 0.9rem;
+    font-size: 0.8rem;
+  }
+
+  .row {
+    padding: 0.7rem 0;
+  }
+
+  .row-label {
+    font-size: 0.88rem;
+  }
+
+  /* 开关本体偏小，用透明外扩增加可点区域 */
+  .switch {
+    width: 2.75rem;
+    height: 1.5rem;
+    position: relative;
+  }
+
+  .switch::before {
+    content: "";
+    position: absolute;
+    inset: -0.55rem -0.35rem;
+  }
+
+  .knob {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  .switch.on .knob {
+    transform: translate(1.25rem, -50%);
+  }
+
+  .tip {
+    margin-top: 1.2rem;
+    font-size: 0.74rem;
+  }
+
+  /* 底部弹层从下方滑入，而不是桌面端的右侧 */
+  .drawer-enter-from .drawer,
+  .drawer-leave-to .drawer {
+    transform: translateY(100%);
+  }
 }
 </style>
