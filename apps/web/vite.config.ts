@@ -14,7 +14,8 @@ export default defineConfig(({ mode }) => {
       port: webPort,
       proxy: {
         "/api": {
-          target: `http://localhost:${apiPort}`,
+          // wrangler dev 只监听 IPv4；用 localhost 会被解析成 ::1 导致 ECONNREFUSED
+          target: `http://127.0.0.1:${apiPort}`,
           changeOrigin: true,
         },
       },

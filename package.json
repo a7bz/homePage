@@ -17,7 +17,7 @@
     "deploy:api": "pnpm --filter @homepage/api run deploy"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.12.0"
   },
   "pnpm": {
     "onlyBuiltDependencies": ["esbuild", "sharp", "workerd", "vue-demi"]

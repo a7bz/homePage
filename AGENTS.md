@@ -4,6 +4,8 @@
 
 ## 环境准备
 
+需要 **Node.js >= 22.12.0**（wrangler 4 的硬性要求；版本写在 `.nvmrc`，用 `nvm use` 即可）。
+
 ```bash
 pnpm install
 cp .env.example .env                                # 根 .env：端口 + VITE_* 默认值
