@@ -1,11 +1,16 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, watch } from "vue";
+import { useI18n } from "vue-i18n";
 import APlayer from "aplayer";
 import "aplayer/dist/APlayer.min.css";
 import { settings, tracks } from "../lib/settings";
 import { prefs } from "../lib/prefs";
 
+const { t } = useI18n();
+
 const container = ref<HTMLElement | null>(null);
+/** 移动端播放器浮层是否展开（桌面端始终展示，不受此状态影响） */
+const dockOpen = ref(false);
 let player: APlayer | null = null;
 
 function buildAudio() {
@@ -73,8 +78,38 @@ defineExpose({
 
 <template>
   <!-- Floating dock, bottom-left; stays out of the page flow so the
-       APlayer always gets enough horizontal room. -->
-  <div v-if="settings.musicEnabled && tracks.length" class="music-dock h-panel">
+       APlayer always gets enough horizontal room. 手机端默认收起为右下角按钮。 -->
+  <button
+    v-if="settings.musicEnabled && tracks.length"
+    type="button"
+    class="music-fab"
+    :class="{ 'is-hidden': dockOpen }"
+    :aria-label="t('hitokoto.openMusic')"
+    :aria-expanded="dockOpen"
+    @click="dockOpen = true"
+  >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 18V6l10-2v12" />
+      <circle cx="6.5" cy="18" r="2.5" />
+      <circle cx="16.5" cy="16" r="2.5" />
+    </svg>
+  </button>
+
+  <div
+    v-if="settings.musicEnabled && tracks.length"
+    class="music-dock h-panel"
+    :class="{ 'is-open': dockOpen }"
+  >
+    <button
+      type="button"
+      class="music-dock-close"
+      :aria-label="t('settings.close')"
+      @click="dockOpen = false"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    </button>
     <div ref="container" class="aplayer-host w-full" />
   </div>
 </template>
