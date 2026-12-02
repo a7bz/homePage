@@ -347,7 +347,7 @@ function host(url: string) {
         </header>
 
         <p v-if="ghLoading" class="gh-state">{{ t("github.loading") }}</p>
-        <p v-else-if="ghError" class="gh-state">
+        <p v-else-if="ghError && !ghLoaded" class="gh-state">
           {{ t("github.error") }}
           <button type="button" class="refresh" @click="refreshGh">{{ t("github.retry") }}</button>
         </p>

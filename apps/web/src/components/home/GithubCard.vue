@@ -83,7 +83,7 @@ watch(() => props.username, load);
         <span>{{ t("github.loading") }}</span>
       </div>
 
-      <div v-else-if="error" class="state">
+      <div v-else-if="error && !loaded" class="state">
         <span>{{ t("github.error") }}</span>
         <button type="button" class="retry" @click="refresh">{{ t("github.retry") }}</button>
       </div>

@@ -475,7 +475,7 @@ onMounted(() => {
           <span class="h-glare" />
           <h2 class="panel-title h-mono">{{ t("github.title") }}</h2>
           <p v-if="ghLoading" class="panel-note h-mono">{{ t("github.loading") }}</p>
-          <p v-else-if="ghError" class="panel-note h-mono">{{ t("github.error") }}</p>
+          <p v-else-if="ghError && !ghLoaded" class="panel-note h-mono">{{ t("github.error") }}</p>
           <template v-else-if="ghLoaded">
             <div class="heat h-mono" role="img" :aria-label="t('github.title')">
               <template v-for="(week, wi) in heatWeeks" :key="wi">

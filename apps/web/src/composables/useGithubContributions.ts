@@ -22,8 +22,50 @@ export type ContributionStats = {
 
 const API_BASE = "https://github-contributions-api.jogruber.de/v4";
 
-/** 缓存有效期：30 分钟内重复打开弹窗不再请求 */
+/** 内存缓存有效期：30 分钟内重复打开弹窗不再请求 */
 const CACHE_TTL = 30 * 60 * 1000;
+
+/** 本地缓存有效期：第三方接口故障 / 离线时仍能出图，最长 7 天 */
+const STORAGE_TTL = 7 * 24 * 60 * 60 * 1000;
+
+/** 单次请求超时；第三方接口偶尔很慢，超时后换一次重试 */
+const REQUEST_TIMEOUT = 12_000;
+
+/** 自动重试次数（免费公共接口常见 429 / 503） */
+const MAX_ATTEMPTS = 2;
+
+const STORAGE_PREFIX = "homepage:gh-contrib:";
+
+/** 本地缓存条目：包含更新时间，便于判断是否过期 */
+type CachedContributions = {
+  user: string;
+  at: number;
+  days: ContributionDay[];
+};
+
+function readCache(name: string): CachedContributions | null {
+  try {
+    if (typeof localStorage === "undefined") return null;
+    const raw = localStorage.getItem(STORAGE_PREFIX + name);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<CachedContributions>;
+    if (parsed.user !== name || !Array.isArray(parsed.days) || !parsed.days.length) return null;
+    if (typeof parsed.at !== "number" || Date.now() - parsed.at > STORAGE_TTL) return null;
+    return parsed as CachedContributions;
+  } catch {
+    return null;
+  }
+}
+
+function writeCache(name: string, list: ContributionDay[]) {
+  try {
+    if (typeof localStorage === "undefined") return;
+    const payload: CachedContributions = { user: name, at: Date.now(), days: list };
+    localStorage.setItem(STORAGE_PREFIX + name, JSON.stringify(payload));
+  } catch {
+    /* 隐私模式 / 配额不足：忽略即可，内存缓存仍然有效 */
+  }
+}
 
 /* ------------------------------------------------------------
  * 模块级状态：弹窗关闭/重新打开、甚至路由切换后都复用同一份数据，
@@ -110,7 +152,7 @@ const stats = computed(() => contributionStats(days.value));
 
 async function fetchContributions(name: string) {
   const res = await fetch(`${API_BASE}/${encodeURIComponent(name)}?y=last`, {
-    signal: AbortSignal.timeout(10000),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT),
   });
   if (!res.ok) throw new Error(`contributions failed: ${res.status}`);
 
@@ -129,6 +171,22 @@ async function fetchContributions(name: string) {
   return list;
 }
 
+/** 失败自动重试一次：公共实例偶发 429 / 503 / 超时。 */
+async function fetchContributionsWithRetry(name: string) {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
+    try {
+      return await fetchContributions(name);
+    } catch (err) {
+      lastError = err;
+      if (attempt < MAX_ATTEMPTS - 1) {
+        await new Promise((resolve) => setTimeout(resolve, 700 * (attempt + 1)));
+      }
+    }
+  }
+  throw lastError;
+}
+
 /**
  * 读取（必要时拉取）指定用户的贡献数据。
  * @param force 忽略缓存强制刷新
@@ -140,40 +198,53 @@ export async function loadContributions(username: string, force = false): Promis
     currentUser.value = "";
     days.value = [];
     loaded.value = false;
+    loading.value = false;
     error.value = false;
     return;
   }
 
-  const cacheValid =
-    currentUser.value === name && loaded.value && Date.now() - loadedAt < CACHE_TTL;
+  const sameUser = currentUser.value === name;
+  const cacheValid = sameUser && loaded.value && Date.now() - loadedAt < CACHE_TTL;
   if (cacheValid && !force) return;
 
   // 同一用户已有请求在跑，直接复用
-  if (inflight && currentUser.value === name) return inflight;
+  if (inflight && sameUser) return inflight;
 
-  // 切换了用户：先清掉旧数据，避免加载期间显示上一个人的图表
-  if (currentUser.value !== name) {
-    days.value = [];
-    loaded.value = false;
+  // 切换了用户：先用本地缓存垫底，没有缓存才清空，避免加载期间显示上一个人的图表
+  if (!sameUser) {
+    const cached = readCache(name);
+    currentUser.value = name;
+    if (cached) {
+      days.value = cached.days;
+      loaded.value = true;
+      loadedAt = cached.at;
+    } else {
+      days.value = [];
+      loaded.value = false;
+      loadedAt = 0;
+    }
   }
 
-  currentUser.value = name;
-  loading.value = true;
+  /** 已经有可展示的数据时不再进入 loading，避免刷新失败把图表闪成空白 */
+  const hasData = loaded.value;
+  loading.value = !hasData;
   error.value = false;
 
   const seq = ++requestSeq;
 
   inflight = (async () => {
     try {
-      const list = await fetchContributions(name);
+      const list = await fetchContributionsWithRetry(name);
       if (seq !== requestSeq) return;
       days.value = list;
       loaded.value = true;
       loadedAt = Date.now();
+      writeCache(name, list);
+      error.value = false;
     } catch {
       if (seq !== requestSeq) return;
-      days.value = [];
-      loaded.value = false;
+      // 失败时保留已有数据（界面用 `error && !loaded` 才展示失败态）
+      if (!loaded.value) days.value = [];
       error.value = true;
     } finally {
       // 只有最新一次请求才允许收尾，避免旧请求清掉新请求的状态
