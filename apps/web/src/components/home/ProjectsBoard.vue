@@ -234,6 +234,10 @@ function hasIcon(p: Project): boolean {
   display: block;
   text-decoration: none;
   color: inherit;
+  /* 卡片是页面上数量最多的玻璃面板；对每张卡片做 24px 背景模糊会让滚动时重复重绘，
+     这里单独用更小的半径，外观差别很小但开销低很多 */
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
   transition:
     transform 0.35s cubic-bezier(0.22, 0.68, 0.32, 1),
     border-color 0.3s ease,
@@ -398,6 +402,13 @@ function hasIcon(p: Project): boolean {
   .icon-tile {
     width: 2.1rem;
     height: 2.1rem;
+  }
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  .card {
+    backdrop-filter: blur(6px) saturate(130%);
+    -webkit-backdrop-filter: blur(6px) saturate(130%);
   }
 }
 </style>

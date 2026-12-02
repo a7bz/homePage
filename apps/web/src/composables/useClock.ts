@@ -1,6 +1,24 @@
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { i18n } from "../i18n";
 
+/* Intl.DateTimeFormat 构造很贵，按时区/语言缓存一份复用 */
+let dateFormatter: Intl.DateTimeFormat | null = null;
+let dateFormatterLocale = "";
+
+function formatDate(d: Date): string {
+  const locale = i18n.global.locale.value === "zh" ? "zh-CN" : "en-US";
+  if (!dateFormatter || dateFormatterLocale !== locale) {
+    dateFormatter = new Intl.DateTimeFormat(locale, {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      weekday: "long",
+    });
+    dateFormatterLocale = locale;
+  }
+  return dateFormatter.format(d);
+}
+
 export function useClock() {
   const now = ref(new Date());
   let timer: ReturnType<typeof setInterval> | undefined;
@@ -17,16 +35,7 @@ export function useClock() {
     () => `${pad(now.value.getHours())}:${pad(now.value.getMinutes())}:${pad(now.value.getSeconds())}`,
   );
 
-  const date = computed(() => {
-    const d = now.value;
-    const locale = i18n.global.locale.value === "zh" ? "zh-CN" : "en-US";
-    return new Intl.DateTimeFormat(locale, {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-      weekday: "long",
-    }).format(d);
-  });
+  const date = computed(() => formatDate(now.value));
 
   const dayProgress = computed(() => {
     const d = now.value;

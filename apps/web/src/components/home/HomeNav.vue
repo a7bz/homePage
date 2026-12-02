@@ -30,18 +30,32 @@ const links = [
   { id: "about", key: "nav.about" },
 ];
 
-function onScroll() {
-  scrolled.value = window.scrollY > 24;
+let scrollRaf = 0;
+
+/** 把多次 scroll 事件合并到一帧，避免频繁读取 scrollHeight 触发布局 */
+function update() {
+  scrollRaf = 0;
+  const y = window.scrollY;
+  scrolled.value = y > 24;
   const max = document.documentElement.scrollHeight - window.innerHeight;
-  progress.value = max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0;
+  progress.value = max > 0 ? Math.min(100, (y / max) * 100) : 0;
+}
+
+function onScroll() {
+  if (!scrollRaf) scrollRaf = requestAnimationFrame(update);
 }
 
 onMounted(() => {
-  onScroll();
+  update();
   window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", update, { passive: true });
 });
 
-onUnmounted(() => window.removeEventListener("scroll", onScroll));
+onUnmounted(() => {
+  window.removeEventListener("scroll", onScroll);
+  window.removeEventListener("resize", update);
+  if (scrollRaf) cancelAnimationFrame(scrollRaf);
+});
 
 function pick(value: Locale) {
   setLocale(value);
@@ -132,7 +146,7 @@ function go(id: string) {
   left: 0;
   right: 0;
   z-index: 45;
-  transition: background-color 0.35s ease, border-color 0.35s ease, backdrop-filter 0.35s ease;
+  transition: background-color 0.35s ease, border-color 0.35s ease;
   border-bottom: 1px solid transparent;
 }
 

@@ -16,27 +16,28 @@ export function useTilt(target: Ref<HTMLElement | null>, opts: TiltOptions = {})
   const lift = opts.lift ?? 14;
 
   let raf = 0;
-  let pending: { rx: number; ry: number } | null = null;
+  let pending: { x: number; y: number } | null = null;
   let hovered = false;
 
+  /* 所有读取（getBoundingClientRect）与写入统一放到一帧里，避免 pointermove 事件里反复触发布局 */
   const apply = () => {
     raf = 0;
     const el = target.value;
     if (!el || !pending) return;
-    el.style.setProperty("--rx", `${pending.rx.toFixed(2)}deg`);
-    el.style.setProperty("--ry", `${pending.ry.toFixed(2)}deg`);
+    const { x, y } = pending;
     pending = null;
+    const rect = el.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const px = (x - rect.left) / rect.width;
+    const py = (y - rect.top) / rect.height;
+    el.style.setProperty("--gx", `${(px * 100).toFixed(1)}%`);
+    el.style.setProperty("--gy", `${(py * 100).toFixed(1)}%`);
+    el.style.setProperty("--rx", `${((0.5 - py) * max * 2).toFixed(2)}deg`);
+    el.style.setProperty("--ry", `${((px - 0.5) * max * 2).toFixed(2)}deg`);
   };
 
   const onMove = (e: PointerEvent) => {
-    const el = target.value;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width;
-    const py = (e.clientY - rect.top) / rect.height;
-    el.style.setProperty("--gx", `${(px * 100).toFixed(1)}%`);
-    el.style.setProperty("--gy", `${(py * 100).toFixed(1)}%`);
-    pending = { rx: (0.5 - py) * max * 2, ry: (px - 0.5) * max * 2 };
+    pending = { x: e.clientX, y: e.clientY };
     if (!raf) raf = requestAnimationFrame(apply);
   };
 
@@ -51,6 +52,11 @@ export function useTilt(target: Ref<HTMLElement | null>, opts: TiltOptions = {})
 
   const onLeave = () => {
     hovered = false;
+    pending = null;
+    if (raf) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
     const el = target.value;
     if (!el) return;
     el.style.setProperty("--rx", "0deg");

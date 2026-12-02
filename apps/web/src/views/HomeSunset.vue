@@ -454,10 +454,20 @@ function host(url: string) {
   --sg-serif: "Noto Serif SC", "Songti SC", "Source Han Serif SC", "SimSun", Georgia, serif;
 
   min-height: 100svh;
+  position: relative;
+  isolation: isolate;
   background-color: var(--h-surface);
-  background-image: var(--h-backdrop);
-  background-attachment: fixed;
   color: var(--h-text-1);
+}
+
+/* fixed 背景层，避免 background-attachment: fixed 在滚动时反复重绘 */
+.sg-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--h-backdrop);
+  pointer-events: none;
 }
 
 /* ---------- 报头 ---------- */

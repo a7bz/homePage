@@ -113,7 +113,7 @@ body {
   font-family: var(--font-sans);
   background-color: var(--c-bg);
   background-image: linear-gradient(180deg, var(--c-bg), var(--c-bg-2));
-  background-attachment: fixed;
+  /* 固定背景会让滚动时逐帧重绘整页背景；展示页本身有 fixed 背景层，这里不再固定 */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -1399,7 +1399,7 @@ body {
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   transform: scale(1);
-  transition: backdrop-filter 0.3s, transform 0.3s;
+  transition: transform 0.3s;
 }
 
 .cards:hover {
@@ -1609,6 +1609,8 @@ body {
 /* 自定义鼠标 */
 #cursor {
   position: fixed;
+  top: 0;
+  left: 0;
   width: 18px;
   height: 18px;
   background: #fff;
@@ -1616,8 +1618,11 @@ body {
   opacity: 0.25;
   z-index: 10086;
   pointer-events: none;
-  transition: 0.2s ease-in-out;
-  transition-property: background, opacity, transform;
+  /* 位移由 JS 写 transform，交给合成层；这里只过渡颜色/透明度 */
+  will-change: transform;
+  transition:
+    background-color 0.2s ease-in-out,
+    opacity 0.2s ease-in-out;
 }
 
 #cursor.hidden {
@@ -1626,7 +1631,6 @@ body {
 
 #cursor.active {
   opacity: 0.5;
-  transform: scale(0.5);
 }
 
 /* ============================================================
@@ -1738,7 +1742,7 @@ body {
     rgba(255, 255, 255, 0.05)
   );
   --h-panel-inset: rgba(255, 255, 255, 0.1);
-  --h-panel-blur: blur(24px) saturate(155%);
+  --h-panel-blur: blur(16px) saturate(145%);
   --h-panel-sheen: linear-gradient(
     90deg,
     transparent,
@@ -1837,17 +1841,18 @@ html {
 /* ---------- 滚动进场 ---------- */
 [data-reveal] {
   opacity: 0;
-  transform: translate3d(0, 26px, 0);
+  transform: translateY(26px);
   transition:
     opacity 0.75s cubic-bezier(0.22, 0.68, 0.32, 1),
     transform 0.75s cubic-bezier(0.22, 0.68, 0.32, 1);
   transition-delay: var(--reveal-delay, 0s);
-  will-change: opacity, transform;
+  /* 不写 will-change：卡片数量多时会长期占用合成层显存；
+     浏览器的 transition 本身会临时提升图层，足够流畅。 */
 }
 
 [data-reveal].is-visible {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: translateY(0);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2538,5 +2543,27 @@ html {
 
 :root[data-ui="sunset"] .h-display {
   animation-duration: 16s;
+}
+
+/* ============================================================
+   低性能设备兜底
+   —— 小屏 / 触屏设备上降低 backdrop-filter 半径并停掉低收益的长动画，
+      这几项是滚动掉帧的主要来源。
+   ============================================================ */
+@media (max-width: 900px), (pointer: coarse) {
+  :root,
+  :root[data-ui="neon"],
+  :root[data-ui="classic"],
+  :root[data-ui="minimal"],
+  :root[data-ui="terminal"],
+  :root[data-ui="sunset"] {
+    --h-panel-blur: blur(8px) saturate(125%);
+  }
+
+  /* 渐变文字每帧重绘，标题多时在低端设备上很吃 CPU */
+  .h-display {
+    animation: none;
+    background-position: 0 0;
+  }
 }
 

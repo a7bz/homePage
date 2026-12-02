@@ -12,13 +12,18 @@
  * 用 v-if 而非 <component :is>：各布局的组件树、观察器与计时器完全不同，
  * 切换时整体重建更简单，也避免残留状态互相干扰。
  */
-import { computed, watch } from "vue";
+import { computed, defineAsyncComponent, watch } from "vue";
 import { prefs } from "../lib/prefs";
-import HomeClassic from "./HomeClassic.vue";
-import HomeMinimal from "./HomeMinimal.vue";
 import HomeNeon from "./HomeNeon.vue";
-import HomeSunset from "./HomeSunset.vue";
-import HomeTerminal from "./HomeTerminal.vue";
+
+/*
+ * 默认风格（neon）同步加载，其余四种按需拆包：
+ * 只加载访客当前使用的布局，避免首屏把五套组件的脚本和样式全部下载下来。
+ */
+const HomeClassic = defineAsyncComponent(() => import("./HomeClassic.vue"));
+const HomeMinimal = defineAsyncComponent(() => import("./HomeMinimal.vue"));
+const HomeSunset = defineAsyncComponent(() => import("./HomeSunset.vue"));
+const HomeTerminal = defineAsyncComponent(() => import("./HomeTerminal.vue"));
 
 const style = computed(() => prefs.uiStyle);
 

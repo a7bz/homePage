@@ -51,7 +51,7 @@ const year = new Date().getFullYear();
   position: relative;
   width: 100%;
   padding: 1.35rem 1.25rem calc(1.35rem + env(safe-area-inset-bottom, 0px));
-  transition: background-color 0.3s ease, backdrop-filter 0.3s ease;
+  transition: background-color 0.3s ease;
 }
 
 .footer.footer-blur {

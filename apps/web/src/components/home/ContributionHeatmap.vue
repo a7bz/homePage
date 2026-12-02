@@ -65,18 +65,18 @@ function formatDate(date: string): string {
   return Number.isNaN(d.getTime()) ? date : dateFormatter.value.format(d);
 }
 
-const gridEl = ref<HTMLElement | null>(null);
 const tip = ref<{ left: number; top: number; day: ContributionDay } | null>(null);
 
 function showTip(event: Event, day: ContributionDay) {
   const target = event.currentTarget as HTMLElement | null;
-  const host = gridEl.value;
-  if (!target || !host) return;
-  const cell = target.getBoundingClientRect();
-  const base = host.getBoundingClientRect();
+  if (!target) return;
+  /* 同一格子上重复触发 pointermove 时无需重建提示，避免热力图频繁重渲染 */
+  if (tip.value?.day.date === day.date) return;
+  /* 用 offsetLeft/offsetTop（相对 .ghm-grid）代替 getBoundingClientRect，
+     不必在每次 pointermove 里触发布局 */
   tip.value = {
-    left: cell.left - base.left + cell.width / 2,
-    top: cell.top - base.top,
+    left: target.offsetLeft + target.offsetWidth / 2,
+    top: target.offsetTop,
     day,
   };
 }
@@ -110,7 +110,6 @@ const cellTitle = (day: ContributionDay) =>
           </div>
 
           <div
-            ref="gridEl"
             class="ghm-grid"
             role="img"
             :aria-label="t('github.title')"

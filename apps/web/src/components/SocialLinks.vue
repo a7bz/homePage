@@ -63,7 +63,7 @@ function onLeave() {
   height: 42px;
   border-radius: 6px;
   animation: fade 0.5s;
-  transition: background-color 0.3s, backdrop-filter 0.3s;
+  transition: background-color 0.3s;
 
   .link {
     display: flex;

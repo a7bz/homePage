@@ -35,7 +35,8 @@ onMounted(() => {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let w = 0;
   let h = 0;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  /* 粒子的柔光用预渲染精灵，dpr 上限收窄到 1.5，避免高刷屏上过度绘制 */
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
   /** 粒子取色：跟随皮肤 token（--h-particle-rgb / --h-particle2-rgb） */
   const readRgb = (name: string, fallback: string) => {
@@ -48,13 +49,43 @@ onMounted(() => {
   type P = { x: number; y: number; vx: number; vy: number; r: number; alt: boolean };
   let parts: P[] = [];
 
+  /** "125 211 252" → "rgba(125, 211, 252, a)" */
+  const toRgba = (rgb: string, alpha: number) => {
+    const [r, g, b] = rgb.split(/[\s,]+/).map(Number);
+    return `rgba(${r || 0}, ${g || 0}, ${b || 0}, ${alpha})`;
+  };
+
+  /** 预渲染一颗带柔光的粒子精灵，替代每帧逐粒子的 shadowBlur */
+  const makeSprite = (rgb: string) => {
+    const size = 64;
+    const sprite = document.createElement("canvas");
+    sprite.width = sprite.height = size;
+    const sctx = sprite.getContext("2d");
+    if (!sctx) return sprite;
+    const grad = sctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    grad.addColorStop(0, toRgba(rgb, 0.9));
+    grad.addColorStop(0.4, toRgba(rgb, 0.28));
+    grad.addColorStop(1, toRgba(rgb, 0));
+    sctx.fillStyle = grad;
+    sctx.fillRect(0, 0, size, size);
+    return sprite;
+  };
+
+  let spriteA = makeSprite(rgbA);
+  let spriteB = makeSprite(rgbB);
+
+  const buildSprites = () => {
+    spriteA = makeSprite(rgbA);
+    spriteB = makeSprite(rgbB);
+  };
+
   const build = () => {
     w = el.clientWidth;
     h = el.clientHeight;
     el.width = Math.max(1, Math.floor(w * dpr));
     el.height = Math.max(1, Math.floor(h * dpr));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = Math.min(90, Math.round((w * h) / 16000));
+    const count = Math.min(64, Math.round((w * h) / 24000));
     parts = Array.from({ length: count }, () => ({
       x: Math.random() * w,
       y: Math.random() * h,
@@ -65,9 +96,7 @@ onMounted(() => {
     }));
   };
 
-  build();
-
-  const draw = () => {
+  const frame = () => {
     ctx.clearRect(0, 0, w, h);
     for (const p of parts) {
       p.x += p.vx;
@@ -77,36 +106,61 @@ onMounted(() => {
       if (p.y < -6) p.y = h + 6;
       if (p.y > h + 6) p.y = -6;
 
-      const rgb = p.alt ? rgbA : rgbB;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(${rgb}, 0.55)`;
-      ctx.shadowBlur = 10;
-      ctx.shadowColor = `rgba(${rgb}, 0.65)`;
-      ctx.fill();
+      const sprite = p.alt ? spriteA : spriteB;
+      const size = p.r * 8;
+      ctx.drawImage(sprite, p.x - size / 2, p.y - size / 2, size, size);
     }
-    ctx.shadowBlur = 0;
-    raf = requestAnimationFrame(draw);
   };
 
-  if (reduced) {
-    draw();
-    cancelAnimationFrame(raf);
-  } else {
-    raf = requestAnimationFrame(draw);
-  }
+  /* 粒子移动很慢，30fps 已经看不出差别，CPU 占用却能减半 */
+  let lastDraw = 0;
+  const loop = (now: number) => {
+    raf = requestAnimationFrame(loop);
+    if (now - lastDraw < 33) return;
+    lastDraw = now;
+    frame();
+  };
 
+  const start = () => {
+    if (!raf) raf = requestAnimationFrame(loop);
+  };
+  const halt = () => {
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+  };
+
+  build();
+  if (reduced) frame();
+  else start();
+
+  /* 切到后台时彻底停掉绘制，回来再续上 */
+  const onVisibility = () => {
+    if (document.hidden) halt();
+    else if (!reduced) start();
+  };
+  document.addEventListener("visibilitychange", onVisibility);
+
+  /* 拖拽窗口时 resize 会高频触发，合并到一帧再重建，避免反复读样式 + 重绘粒子 */
+  let resizeRaf = 0;
   resize = () => {
-    rgbA = readRgb("--h-particle-rgb", rgbA);
-    rgbB = readRgb("--h-particle2-rgb", rgbB);
-    build();
+    if (resizeRaf) return;
+    resizeRaf = requestAnimationFrame(() => {
+      resizeRaf = 0;
+      rgbA = readRgb("--h-particle-rgb", rgbA);
+      rgbB = readRgb("--h-particle2-rgb", rgbB);
+      buildSprites();
+      build();
+      if (reduced) frame();
+    });
   };
-  window.addEventListener("resize", resize);
+  window.addEventListener("resize", resize, { passive: true });
 
-  /* 换肤后取色会变，重新读一次（不需要重建粒子） */
+  /* 换肤后取色会变，重建精灵即可（不需要重建粒子） */
   const observer = new MutationObserver(() => {
     rgbA = readRgb("--h-particle-rgb", rgbA);
     rgbB = readRgb("--h-particle2-rgb", rgbB);
+    buildSprites();
+    if (reduced) frame();
   });
   observer.observe(document.documentElement, {
     attributes: true,
@@ -114,8 +168,11 @@ onMounted(() => {
   });
 
   stop = () => {
-    cancelAnimationFrame(raf);
+    halt();
+    if (resizeRaf) cancelAnimationFrame(resizeRaf);
+    resizeRaf = 0;
     window.removeEventListener("resize", resize);
+    document.removeEventListener("visibilitychange", onVisibility);
     observer.disconnect();
   };
 });
@@ -294,6 +351,19 @@ onUnmounted(() => stop());
   .aurora,
   .wall-scan {
     animation: none;
+  }
+}
+
+/* 小屏 / 触屏：光斑与网格的持续动画收益低、开销高，直接关掉 */
+@media (max-width: 900px), (pointer: coarse) {
+  .grid,
+  .aurora,
+  .wall-scan {
+    animation: none;
+  }
+
+  .aurora {
+    filter: blur(70px);
   }
 }
 </style>

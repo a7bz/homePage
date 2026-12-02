@@ -9,12 +9,34 @@
     <link rel="apple-touch-icon" href="/logo.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://s1.hdslb.com" crossorigin />
+    <!--
+      外部字体样式表改为异步加载：media="print" 不阻塞首屏渲染，加载完成后切换为 all。
+      在字体 CDN 不可达的网络环境里，不会再把页面卡在白屏。
+    -->
     <link
       href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Pacifico&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
     <!-- HarmonyOS Sans（同 imsyy/home） -->
-    <link rel="stylesheet" href="https://s1.hdslb.com/bfs/static/jinkela/long/font/regular.css" />
+    <link
+      rel="stylesheet"
+      href="https://s1.hdslb.com/bfs/static/jinkela/long/font/regular.css"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Pacifico&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet"
+      />
+      <link
+        rel="stylesheet"
+        href="https://s1.hdslb.com/bfs/static/jinkela/long/font/regular.css"
+      />
+    </noscript>
     <script>
       (function () {
         try {

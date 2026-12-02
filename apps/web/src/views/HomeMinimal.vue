@@ -388,10 +388,21 @@ function host(url: string) {
   min-height: 100svh;
   display: grid;
   grid-template-columns: 17.5rem minmax(0, 1fr);
+  position: relative;
+  isolation: isolate;
   background-color: var(--h-surface);
-  background-image: var(--h-backdrop);
-  background-attachment: fixed;
   color: var(--h-text-1);
+}
+
+/* 用 fixed 背景层代替 background-attachment: fixed：
+   视觉效果一致，但滚动时不再逐帧重绘整页背景。 */
+.mn-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--h-backdrop);
+  pointer-events: none;
 }
 
 /* ---------- 左侧索引 ---------- */
