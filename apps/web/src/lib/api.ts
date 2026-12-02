@@ -53,21 +53,47 @@ function readError(body: unknown, status: number): string {
   return `Request failed: ${status}`;
 }
 
+/**
+ * 请求超时时间。
+ *
+ * 没有超时的话，Worker 冷启动 / 代理抖动 / 移动网络丢包时 fetch 会一直 pending，
+ * TanStack Query 认为请求还没结束，既不会重试也不会进入 error，页面只能刷新恢复。
+ * 超时后抛错，交给 query 的重试与错误 UI 处理。
+ */
+const REQUEST_TIMEOUT_MS = 12_000;
+
+/** 合并调用方传入的 signal 与超时 signal。 */
+function withTimeout(signal?: AbortSignal | null): AbortSignal {
+  const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+  return signal ? AbortSignal.any([signal, timeout]) : timeout;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${BASE}${path}`, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...authHeader(),
-      ...(init?.headers ?? {}),
-    },
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${BASE}${path}`, {
+      ...init,
+      signal: withTimeout(init?.signal),
+      headers: {
+        "Content-Type": "application/json",
+        ...authHeader(),
+        ...(init?.headers ?? {}),
+      },
+    });
+  } catch (err) {
+    // 超时 / 网络中断：统一成 ApiError，方便 UI 区分并触发重试。
+    const timedOut = err instanceof DOMException && err.name === "TimeoutError";
+    throw new ApiError(timedOut ? "Request timed out, please retry" : "Network error, please retry", 0);
+  }
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
     if (res.status === 401 && path !== "/auth/login") unauthorizedHandler?.();
     throw new ApiError(readError(body, res.status), res.status);
   }
-  return res.json() as Promise<T>;
+  // 反向代理 / SPA 回退可能返回 HTML，这里给出可读错误而不是 JSON 解析异常。
+  return res.json().catch(() => {
+    throw new ApiError("Unexpected response, check the API base URL", res.status);
+  }) as Promise<T>;
 }
 
 export const api = {

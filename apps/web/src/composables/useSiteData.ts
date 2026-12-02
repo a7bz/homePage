@@ -58,7 +58,22 @@ export function useSiteData() {
   });
 
   const featured = computed(() => projects.value.filter((p) => p.featured));
-  const loading = computed(() => projectsQuery.isPending.value);
+  const loading = computed(
+    () =>
+      projectsQuery.isPending.value ||
+      categoriesQuery.isPending.value ||
+      socialsQuery.isPending.value,
+  );
+  /** 任一数据源失败即视为失败；用于展示错误 + 重试，而不是静默显示「暂无项目」。 */
+  const error = computed(
+    () =>
+      projectsQuery.isError.value ||
+      categoriesQuery.isError.value ||
+      socialsQuery.isError.value,
+  );
+  /** 重新拉取全部站点数据（错误态下的「重试」按钮）。 */
+  const refetch = () =>
+    Promise.all([projectsQuery.refetch(), categoriesQuery.refetch(), socialsQuery.refetch()]);
 
-  return { projects, categories, socials, grouped, featured, loading };
+  return { projects, categories, socials, grouped, featured, loading, error, refetch };
 }

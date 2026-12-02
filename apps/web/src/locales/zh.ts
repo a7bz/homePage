@@ -10,6 +10,8 @@ export default {
     unit: "个",
     other: "其他",
     empty: "// 暂无项目",
+    loadFailed: "// 项目加载失败",
+    retry: "重试",
     visit: "访问",
     featured: "精选",
   },

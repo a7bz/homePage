@@ -14,6 +14,8 @@ export default {
     unit: "items",
     other: "Other",
     empty: "// no projects yet",
+    loadFailed: "// failed to load projects",
+    retry: "Retry",
     visit: "visit",
     featured: "featured",
   },

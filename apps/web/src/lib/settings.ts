@@ -204,9 +204,34 @@ function pick<T>(value: T | undefined, fallback: T): T {
   return value === undefined || value === null || value === "" ? fallback : value;
 }
 
+/**
+ * 读取设置，失败时重试。
+ *
+ * `loadSettings()` 只在启动时跑一次；一旦失败整站会回退到默认值（包括
+ * githubUsername，热力图会直接显示「未配置」）。所以这里自己重试几次，
+ * 而不是把偶发的网络抖动放大成「整场会话没有数据」。
+ */
+const SETTINGS_ATTEMPTS = 3;
+const SETTINGS_RETRY_DELAY = 800;
+
+async function fetchSettingsWithRetry() {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < SETTINGS_ATTEMPTS; attempt += 1) {
+    try {
+      return await api.getSettings();
+    } catch (err) {
+      lastError = err;
+      if (attempt < SETTINGS_ATTEMPTS - 1) {
+        await new Promise((resolve) => setTimeout(resolve, SETTINGS_RETRY_DELAY * (attempt + 1)));
+      }
+    }
+  }
+  throw lastError;
+}
+
 export async function loadSettings() {
   try {
-    const remote = await api.getSettings();
+    const remote = await fetchSettingsWithRetry();
     rawSettings.siteName = pick(remote.siteName, defaults.siteName);
     rawSettings.siteNameEn = pick(remote.siteNameEn, defaults.siteNameEn);
     rawSettings.author = pick(remote.author, defaults.author);

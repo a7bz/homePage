@@ -23,10 +23,11 @@ import MusicPlayer from "../components/MusicPlayer.vue";
 import TopControls from "../components/TopControls.vue";
 import MoreSet from "../components/MoreSet.vue";
 import GithubContributionsModal from "../components/GithubContributionsModal.vue";
+import DataErrorNotice from "../components/home/DataErrorNotice.vue";
 
 const { t } = useI18n();
 
-const { grouped } = useSiteData();
+const { grouped, error: sitesError, refetch: refetchSites } = useSiteData();
 
 const { text: typed } = useTyping(typingPhrases);
 
@@ -92,6 +93,7 @@ function openPlayer() {
             <span class="bg">{{ siteNameMain }}</span>
           </div>
           <FuncArea v-model:box="boxOpen" @open-settings="settingsOpen = true" @open-player="openPlayer" />
+          <DataErrorNotice v-if="sitesError && !grouped.length" :retry="refetchSites" />
           <SiteLinks v-show="!boxOpen" :groups="grouped" />
         </div>
       </section>

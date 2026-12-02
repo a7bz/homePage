@@ -17,6 +17,7 @@ import HomeNav from "../components/home/HomeNav.vue";
 import HeroSection from "../components/home/HeroSection.vue";
 import StatusStrip from "../components/home/StatusStrip.vue";
 import ProjectsBoard from "../components/home/ProjectsBoard.vue";
+import DataErrorNotice from "../components/home/DataErrorNotice.vue";
 import TimeCapsulePanel from "../components/home/TimeCapsulePanel.vue";
 import QuoteCard from "../components/home/QuoteCard.vue";
 import GithubCard from "../components/home/GithubCard.vue";
@@ -27,7 +28,14 @@ import MusicPlayer from "../components/MusicPlayer.vue";
 
 const { t } = useI18n();
 
-const { projects: projectList, categories: categoryList, socials, grouped } = useSiteData();
+const {
+  projects: projectList,
+  categories: categoryList,
+  socials,
+  grouped,
+  error: sitesError,
+  refetch: refetchSites,
+} = useSiteData();
 
 const settingsOpen = ref(false);
 
@@ -67,7 +75,8 @@ const showGithub = computed(() => Boolean(settings.githubUsername.trim()));
       <StatusStrip />
 
       <div id="projects" class="block">
-        <ProjectsBoard :groups="grouped" />
+        <DataErrorNotice v-if="sitesError && !grouped.length" :retry="refetchSites" />
+        <ProjectsBoard v-else :groups="grouped" />
       </div>
 
       <div class="split">

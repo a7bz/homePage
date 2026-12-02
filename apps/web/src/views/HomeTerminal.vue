@@ -19,12 +19,13 @@ import { useClock } from "../composables/useClock";
 import { toggleTheme, theme } from "../composables/useTheme";
 import { setLocale } from "../i18n";
 import GuestSettingsDrawer from "../components/home/GuestSettingsDrawer.vue";
+import DataErrorNotice from "../components/home/DataErrorNotice.vue";
 import MusicPlayer from "../components/MusicPlayer.vue";
 import AppIcon from "../components/AppIcon.vue";
 
 const { t } = useI18n();
 
-const { projects, categories, socials, grouped } = useSiteData();
+const { projects, categories, socials, grouped, error: sitesError, refetch: refetchSites } = useSiteData();
 const { text: quoteText, from: quoteFrom, refresh: refreshQuote } = useHitokoto();
 const { items: capsuleItems } = useTimeCapsule();
 const { weather, city, loading: weatherLoading, refresh: refreshWeather } = useWeather();
@@ -384,6 +385,10 @@ onMounted(() => {
           </button>
         </header>
 
+        <div v-if="sitesError && !projects.length" class="term-alert">
+          <DataErrorNotice :retry="refetchSites" />
+        </div>
+
         <div ref="logEl" class="term-body" @click="inputEl?.focus()">
           <div v-for="line in lines" :key="line.id" class="line" :class="`k-${line.kind}`">
             <span v-if="line.kind === 'cmd'" class="prompt h-mono">$</span>
@@ -606,6 +611,10 @@ onMounted(() => {
 .term-settings-ic {
   width: 0.95rem;
   height: 0.95rem;
+}
+
+.term-alert {
+  padding: 0.75rem 1.1rem 0;
 }
 
 .term-body {

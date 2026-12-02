@@ -22,6 +22,7 @@ import { useClock } from "../composables/useClock";
 import { useGithubContributions } from "../composables/useGithubContributions";
 import HomeControls from "../components/home/HomeControls.vue";
 import ContributionHeatmap from "../components/home/ContributionHeatmap.vue";
+import DataErrorNotice from "../components/home/DataErrorNotice.vue";
 import GuestSettingsDrawer from "../components/home/GuestSettingsDrawer.vue";
 import MusicPlayer from "../components/MusicPlayer.vue";
 import AppIcon from "../components/AppIcon.vue";
@@ -29,7 +30,7 @@ import WeatherIcon from "../components/WeatherIcon.vue";
 
 const { t } = useI18n();
 
-const { projects, categories, socials } = useSiteData();
+const { projects, categories, socials, error: sitesError, refetch: refetchSites } = useSiteData();
 const { text: typed } = useTyping(() => settings.typing);
 const { text: quoteText, from: quoteFrom, refresh: refreshQuote } = useHitokoto();
 const { items: capsuleItems } = useTimeCapsule();
@@ -249,6 +250,8 @@ function host(url: string) {
           <span class="sec-note">{{ visibleProjects.length }} {{ t("projects.unit") }}</span>
         </header>
 
+        <DataErrorNotice v-if="sitesError && !visibleProjects.length" :retry="refetchSites" />
+
         <div class="filters">
           <button
             type="button"
@@ -308,7 +311,7 @@ function host(url: string) {
             </a>
           </li>
         </ol>
-        <p v-if="!visibleProjects.length" class="empty">{{ t("projects.empty") }}</p>
+        <p v-if="!visibleProjects.length && !sitesError" class="empty">{{ t("projects.empty") }}</p>
       </section>
 
       <!-- 关于 + 编辑手记 -->
@@ -354,7 +357,7 @@ function host(url: string) {
           </div>
 
           <h3 class="about-sub">{{ t("layout.elsewhere") }}</h3>
-          <p v-if="!socials.length" class="empty">{{ t("social.empty") }}</p>
+          <p v-if="!socials.length && !sitesError" class="empty">{{ t("social.empty") }}</p>
           <ul v-else class="socials">
             <li v-for="s in socials" :key="s.id">
               <a :href="s.url" target="_blank" rel="noopener">
