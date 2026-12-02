@@ -33,7 +33,7 @@ const { t } = useI18n();
       >
         {{ settings.police }}
       </a>
-      <span class="sep">&amp;</span>
+      <span class="sep built-sep">&amp;</span>
       <span class="muted">{{ t("footer.built") }}</span>
     </div>
   </footer>
@@ -90,6 +90,7 @@ const { t } = useI18n();
   @media (max-width: 720px) {
     font-size: 0.78rem;
 
+    .built-sep,
     .muted {
       display: none;
     }

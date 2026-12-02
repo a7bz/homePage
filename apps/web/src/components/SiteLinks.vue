@@ -139,7 +139,8 @@ function onScroll(e: Event) {
     }
 
     @media (max-width: 720px) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      /* 每页 6 个固定 2 行 × 3 列（同参考项目），改成 2 列会让最后两个被裁掉 */
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 0.75rem;
       height: 180px;
 
@@ -149,7 +150,15 @@ function onScroll(e: Event) {
     }
 
     @media (max-width: 460px) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* 手机端不需要为 hover 缩放留外扩，去掉后下一页不会露一条边 */
+  @media (max-width: 720px) {
+    .viewport {
+      margin: 0;
+      padding: 5px 0 0;
     }
   }
 

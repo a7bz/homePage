@@ -181,16 +181,24 @@ function openPlayer() {
 @media (max-width: 900px) {
   .classic-main {
     position: relative;
-    display: block;
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
     animation: none;
     transform: none;
   }
 
   .classic-container {
-    padding: 7.5rem 1.25rem calc(6.5rem + env(safe-area-inset-bottom, 0px));
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: calc(7.5rem + env(safe-area-inset-top, 0px)) 1.25rem
+      calc(6.5rem + env(safe-area-inset-bottom, 0px));
   }
 
   .classic-all {
+    /* 内容不足一屏时垂直居中（同参考项目 100vh 居中布局）；超出时自然顶对齐并滚动 */
+    margin-block: auto;
     flex-direction: column;
     min-height: 0;
     gap: 2.25rem;
@@ -285,7 +293,8 @@ function openPlayer() {
   }
 
   .classic-container {
-    padding: 7rem 1rem calc(6.5rem + env(safe-area-inset-bottom, 0px));
+    padding: calc(7rem + env(safe-area-inset-top, 0px)) 1rem
+      calc(6.5rem + env(safe-area-inset-bottom, 0px));
   }
 }
 
