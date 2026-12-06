@@ -381,7 +381,18 @@ function hasIcon(p: Project): boolean {
 .empty {
   display: grid;
   place-items: center;
-  padding: 3.5rem 1rem;
+  gap: 0.6rem;
+  min-height: 7rem;
+  padding: 2rem 1rem;
+}
+
+/* 一条短横线作为占位符，替代大片空白带来的「页面坏了」错觉 */
+.empty::before {
+  content: "";
+  width: 2rem;
+  height: 2px;
+  border-radius: 999px;
+  background-color: var(--h-border-strong);
 }
 
 .empty-text {

@@ -2271,8 +2271,8 @@ html {
   --h-fill-2: rgba(74, 222, 128, 0.12);
 
   --h-text-1: #d7ffe4;
-  --h-text-2: rgba(167, 243, 208, 0.72);
-  --h-text-3: rgba(134, 239, 172, 0.5);
+  --h-text-2: rgba(167, 243, 208, 0.82);
+  --h-text-3: rgba(134, 239, 172, 0.64);
 
   --h-particle-rgb: 74 222 128;
   --h-particle2-rgb: 163 230 53;
@@ -2307,14 +2307,14 @@ html {
   --h-pink: 15 118 110;
   --h-on-accent: #ffffff;
 
-  --h-border: rgba(21, 128, 61, 0.24);
-  --h-border-strong: rgba(21, 128, 61, 0.5);
+  --h-border: rgba(21, 128, 61, 0.32);
+  --h-border-strong: rgba(21, 128, 61, 0.56);
   --h-fill-1: rgba(21, 128, 61, 0.05);
   --h-fill-2: rgba(21, 128, 61, 0.1);
 
   --h-text-1: #052e16;
-  --h-text-2: rgba(5, 46, 22, 0.72);
-  --h-text-3: rgba(5, 46, 22, 0.5);
+  --h-text-2: rgba(5, 46, 22, 0.84);
+  --h-text-3: rgba(5, 46, 22, 0.66);
 
   --h-panel-bg: rgba(240, 253, 244, 0.82);
   --h-panel-inset: rgba(255, 255, 255, 0.9);
@@ -2490,6 +2490,11 @@ html {
       让皮肤 token 与该风格的排版意图保持一致。
    ============================================================ */
 
+/* classic：壁纸明暗不定，简介卡加深底色保证白字始终可读 */
+:root[data-ui="classic"] .cards {
+  background-color: rgba(0, 0, 0, 0.36);
+}
+
 /* neon：默认，玻璃感保持原样 */
 :root[data-ui="neon"] {
   --h-radius: 22px;
@@ -2564,6 +2569,46 @@ html {
   .h-display {
     animation: none;
     background-position: 0 0;
+  }
+}
+
+/* ============================================================
+   响应式 / 触控体验收尾（五种风格共用）
+   ============================================================ */
+
+/* 长标题、链接与站名在窄屏上不允许把容器撑破 */
+h1,
+h2,
+h3,
+p,
+a {
+  overflow-wrap: anywhere;
+}
+
+@media (pointer: coarse) {
+  /* 触屏没有真实的 hover 态：抬升效果会「粘住」，且按钮需要更大的命中区 */
+  .btn:hover,
+  .icon-btn:hover,
+  .h-btn:hover,
+  .panel-hover:hover {
+    transform: none;
+  }
+
+  .btn,
+  .icon-btn,
+  .h-btn {
+    min-height: 2.75rem;
+  }
+
+  .h-chip {
+    min-height: 2rem;
+  }
+}
+
+@media (max-width: 640px) {
+  /* 吸顶导航/抽屉锚点避开浏览器地址栏 */
+  html {
+    scroll-padding-top: 4.5rem;
   }
 }
 

@@ -16,3 +16,4 @@ doc/
 # 本地 SQLite 临时文件（sql-smoke 测试 / file: 模式）
 *.db
 *.db-journal
+.workbuddy

@@ -331,15 +331,22 @@ const splitDate = computed(() => {
   }
 }
 
-/* 手机端：三块信息改为整行堆叠，风力不再挤压天气文字 */
+/* 手机端：时钟独占一行，天气/天数并排，避免三行堆叠吃掉首屏空间 */
 @media (max-width: 560px) {
   .strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
     padding: 0.9rem 1rem 1rem;
-    gap: 0.85rem;
+    gap: 0.85rem 1rem;
+  }
+
+  .clock-cell {
+    grid-column: 1 / -1;
   }
 
   .cell {
-    flex: 1 1 100%;
+    min-width: 0;
     gap: 0.32rem;
   }
 
@@ -348,14 +355,19 @@ const splitDate = computed(() => {
   }
 
   .weather-main {
-    gap: 0.5rem;
+    gap: 0.45rem;
     flex-wrap: wrap;
+  }
+
+  .w-icon {
+    width: 1.4rem;
+    height: 1.4rem;
   }
 
   .w-wind {
     margin-left: 0;
     flex-basis: 100%;
-    padding-left: 2.25rem;
+    padding-left: 0;
     font-size: 0.66rem;
   }
 

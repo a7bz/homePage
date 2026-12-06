@@ -1635,6 +1635,22 @@ a.sec-note:hover {
   }
 }
 
+/* 触屏：社交圆点与目录条目扩大命中区 */
+@media (pointer: coarse) {
+  .cover-social {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .cover-social:hover {
+    transform: none;
+  }
+
+  .toc {
+    min-height: 2.75rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .type-caret {
     animation: none;

@@ -193,7 +193,8 @@ function pick(value: Locale) {
   }
 
   .lang {
-    min-width: 2.1rem;
+    min-width: 2.4rem;
+    min-height: 2.75rem;
     padding: 0.5rem 0.4rem;
     font-size: 0.7rem;
   }
@@ -201,8 +202,8 @@ function pick(value: Locale) {
   .ibtn,
   .variant-text .ibtn,
   .variant-mono .ibtn {
-    width: 2.5rem;
-    height: 2.5rem;
+    width: 2.75rem;
+    height: 2.75rem;
     border-radius: 0.7rem;
   }
 

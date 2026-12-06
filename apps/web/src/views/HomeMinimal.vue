@@ -1493,8 +1493,9 @@ a.sec-count:hover {
   }
 
   .rail-link {
-    padding: 0.4rem 0.65rem;
-    font-size: 0.8rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.82rem;
   }
 
   .rail-foot {

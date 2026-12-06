@@ -966,13 +966,16 @@ onMounted(() => {
     padding: 0.55rem 0.7rem;
   }
 
-  /* 快捷命令在小屏上排成可横向滚动的单行，避免占掉半屏高度 */
+  /* 快捷命令在小屏上排成可横向滚动的单行，避免占掉半屏高度；
+     右侧渐隐提示还有更多命令可滑动 */
   .chips {
     flex-wrap: nowrap;
     overflow-x: auto;
     padding-bottom: 0.15rem;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
+    mask-image: linear-gradient(90deg, #000 0%, #000 88%, transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 88%, transparent 100%);
   }
 
   .chips::-webkit-scrollbar {

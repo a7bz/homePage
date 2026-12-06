@@ -405,6 +405,18 @@ function tipFor(link: SocialLink): string {
   }
 }
 
+/* 触屏上社交入口保持 44px 命中区，且不保留 hover 抬升 */
+@media (pointer: coarse) {
+  .social {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .social:hover {
+    transform: none;
+  }
+}
+
 /* 窄屏下打字短语允许换行，避免被省略号截断 */
 @media (max-width: 560px) {
   .typing {
