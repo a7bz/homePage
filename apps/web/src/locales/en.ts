@@ -85,6 +85,15 @@ export default {
     anonymous: "Anonymous",
     fallback: "Stay curious, keep building.",
   },
+  music: {
+    playPause: "Play / pause",
+    previous: "Previous track",
+    next: "Next track",
+    volume: "Volume",
+    shuffle: "Play order",
+    loop: "Loop mode",
+    playlist: "Playlist",
+  },
   github: {
     title: "GitHub Contributions",
     open: "View GitHub contributions",

@@ -81,6 +81,15 @@ export default {
     anonymous: "佚名",
     fallback: "生活明朗，万物可爱。",
   },
+  music: {
+    playPause: "播放 / 暂停",
+    previous: "上一首",
+    next: "下一首",
+    volume: "音量",
+    shuffle: "播放顺序",
+    loop: "循环模式",
+    playlist: "播放列表",
+  },
   github: {
     title: "GitHub 贡献",
     open: "查看 GitHub 贡献",
